@@ -7,6 +7,7 @@ instansi.
 """
 import io
 import os
+import re
 import time
 
 import numpy as np
@@ -40,7 +41,7 @@ h1{font-size:1.75rem!important;color:#1F3A5F} h2,h3{color:#1F3A5F}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"] div:not([data-testid="stMarkdownContainer"]):has(> div:empty){display:none}
 .navgrp{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:#5B6577;margin:14px 0 2px 4px}
 .kredit{font-size:.74rem;color:#5B6577;line-height:1.35}
-.hero{background:linear-gradient(120deg,#12294A 0%,#1F3A5F 55%,#1B7F8E 100%);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:14px}
+.hero{background:linear-gradient(120deg,#12294A 0%,#1F3A5F 55%,#1B7F8E 100%);color:#fff;border-radius:16px;padding:22px 44% 22px 28px;margin-bottom:14px;min-height:170px}
 .hero h1{color:#fff!important;font-size:1.65rem!important;margin:0 0 4px 0;padding:0}
 .hero .sub{color:#C9D6E8;font-size:.92rem}
 .chip{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.76rem;font-weight:600;margin:8px 8px 0 0;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
@@ -53,6 +54,28 @@ h1{font-size:1.75rem!important;color:#1F3A5F} h2,h3{color:#1F3A5F}
 .steps{display:flex;gap:8px;margin:6px 0 10px 0}
 .step{flex:1;background:#fff;border:1px solid #DDE3EC;border-radius:10px;padding:10px 12px;border-left:5px solid #1B998B}
 .step.pend{border-left-color:#E07A1F}.step b{display:block;font-size:.86rem;color:#12294A}.step span{font-size:.76rem;color:#5B6577}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+.stApp{font-family:'Inter',system-ui,sans-serif;background:linear-gradient(180deg,#EAF0F8 0%,#F4F7FB 320px,#F4F7FB 100%)}
+:root{--acc:#1B7F8E}
+h5{border-left:4px solid var(--acc);padding-left:10px;margin-top:1.1rem!important}
+[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:6px;box-shadow:0 2px 8px rgba(31,58,95,.06);overflow:hidden}
+[data-testid="stMetric"]{background:#fff;border-top:4px solid var(--acc);box-shadow:0 2px 8px rgba(31,58,95,.06)}
+.insight{background:#fff;border:1px solid #DDE3EC;border-left:5px solid var(--acc);border-radius:12px;padding:12px 18px 8px 18px;margin:8px 0 14px 0;box-shadow:0 2px 8px rgba(31,58,95,.05)}
+.insight .ih{font-weight:700;color:#12294A;margin-bottom:4px}.insight ul{margin:4px 0 6px 0;padding-left:20px}.insight li{margin:3px 0;line-height:1.5}
+[data-testid="stSidebar"]{background:#fff}
+.hero{position:relative;overflow:hidden}
+.hero svg{position:absolute;right:0;bottom:0;width:44%;height:auto;pointer-events:none}
+.hero svg .ship{animation:bob 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.hero svg .sea1{animation:drift 8s linear infinite}.hero svg .sea2{animation:drift 13s linear infinite reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-160px)}}
+@media (prefers-reduced-motion:reduce){.hero svg .ship,.hero svg .sea1,.hero svg .sea2{animation:none}}
+
+
+.hero h1,.hero .sub,.hero .chip{position:relative;z-index:1}
+@media (max-width:900px){.hero svg{display:none}.hero{padding-right:28px}}
+.foot{margin-top:2.2rem;padding:14px 4px;border-top:1px solid #DDE3EC;color:#5B6577;font-size:.8rem;text-align:center}
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
 
@@ -139,9 +162,12 @@ def banner():
 
 
 def insight_box(lines, judul="Interpretasi"):
-    with st.container(border=True):
-        st.markdown(f"**:material/insights: {judul}**")
-        st.markdown("\n".join(f"- {x}" for x in lines))
+    def md(t):
+        t = t.replace("&", "&amp;").replace("<", "&lt;")
+        t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+        return re.sub(r"\*(.+?)\*", r"<i>\1</i>", t)
+    st.markdown('<div class="insight"><div class="ih">' + md(judul) + "</div><ul>" + "".join(f"<li>{md(x)}</li>" for x in lines) + "</ul></div>",
+                unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
@@ -179,6 +205,10 @@ LOGO = os.path.join(HERE, "assets", "logo_pal.png")
 with st.sidebar:
     if os.path.exists(LOGO):
         st.image(LOGO, width=150)
+    else:
+        st.markdown('<div style="display:flex;align-items:center;gap:10px;margin:6px 0 4px 0"><div style="width:42px;height:42px;border-radius:12px;'
+                    'background:linear-gradient(135deg,#1F3A5F,#1B7F8E);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px">⚓</div>'
+                    '<div style="line-height:1.15"><b style="color:#12294A">Magang PMT</b><br><span class="small">Manajemen Data</span></div></div>', unsafe_allow_html=True)
     st.markdown("### Simulator What-If")
     st.caption("Keterlambatan vendor mempengaruhi milestone perakitan kapal")
     st.markdown('<div class="navgrp">JELAJAHI HASIL</div>', unsafe_allow_html=True)
@@ -196,12 +226,43 @@ with st.sidebar:
     st.markdown('<div class="kredit">Proyek magang PMT Manajemen Data, PT PAL Indonesia. '
                 'Bukan aplikasi resmi perusahaan; nilai bawaan adalah asumsi/dummy.</div>', unsafe_allow_html=True)
 
+AKSEN = {"Ringkasan": "#1B7F8E", "Simulator What-If": "#E07A1F", "Rekomendasi & Alokasi": "#1B998B", "Perbandingan Metode": "#5B6FD6",
+         "Sensitivitas": "#8E5BD6", "Kualitas Data & Model": "#C8553D", "Panduan & Interpretasi": "#1F3A5F"}
+st.markdown(f"<style>:root{{--acc:{AKSEN.get(page, '#1B7F8E')}}}</style>", unsafe_allow_html=True)
 NET, ERR = get_net()
 _v = ss.valid
 _chip_val = ('<span class="chip ok">Asumsi tervalidasi instansi</span>' if all(_v.values())
              else f'<span class="chip warn">Validasi instansi: {sum(_v.values())}/3 selesai</span>')
 _chip_prof = f'<span class="chip warn">Biaya dan kapasitas: {profil_label()}</span>'
-st.markdown(f"""<div class="hero"><h1>Simulator What-If Milestone Perakitan Kapal</h1>
+st.markdown(f"""<div class="hero"><svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9E1EA"/><stop offset="1" stop-color="#A9B7C6"/></linearGradient>
+<linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F6"/><stop offset="1" stop-color="#C3CED9"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D7BA8" stop-opacity=".95"/><stop offset="1" stop-color="#0E3558" stop-opacity=".95"/></linearGradient>
+<linearGradient id="fg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".13" stop-color="#000"/><stop offset=".38" stop-color="#fff"/></linearGradient><mask id="fadeL" maskUnits="userSpaceOnUse" x="-100" y="0" width="800" height="260"><rect x="-100" y="0" width="800" height="260" fill="url(#fg)"/></mask></defs>
+<circle cx="528" cy="58" r="24" fill="#FFC36B" opacity=".6"/>
+<g transform="translate(0,46)"><g class="ship"><g transform="rotate(-1.2 300 110)">
+<path d="M52 106 L430 98 Q492 94 548 72 L534 104 Q510 128 454 130 L98 132 Q58 132 52 116 Z" fill="url(#hl)"/>
+<path d="M54 122 L530 108 Q510 128 454 130 L98 132 Q58 132 52 116 Z" fill="#5E6E80"/>
+<path d="M52 106 L430 98 Q492 94 548 72" stroke="#F4F7FA" stroke-width="2" fill="none" opacity=".8"/>
+<path d="M118 104 L130 70 L236 68 L250 100 Z" fill="url(#sp)"/>
+<path d="M196 70 L202 48 L226 48 L232 69 Z" fill="#AEBBC8"/>
+<path d="M300 100 L318 64 L376 60 L398 98 Z" fill="url(#sp)"/>
+<path d="M322 64 L334 42 L368 40 L378 60 Z" fill="#F4F7FA"/>
+<path d="M329 50 L370 48 L372 56 L327 58 Z" fill="#1F3A5F"/>
+<rect x="347" y="12" width="5" height="30" fill="#C3CED9"/><circle cx="349.5" cy="10" r="7" fill="#E7EDF3"/>
+<path d="M336 24 H364 M341 32 H358" stroke="#C3CED9" stroke-width="2.5"/>
+<path d="M150 70 L152 52 L176 52 L178 70" fill="#AEBBC8"/><path d="M158 52 V36" stroke="#C3CED9" stroke-width="3"/>
+<path d="M126 90 H232 M308 88 H392" stroke="#8FA0B2" stroke-width="2" opacity=".6"/>
+<g fill="#1F3A5F" opacity=".7"><rect x="140" y="80" width="10" height="5"/><rect x="160" y="80" width="10" height="5"/><rect x="180" y="80" width="10" height="5"/><rect x="316" y="76" width="9" height="5"/><rect x="334" y="76" width="9" height="5"/><rect x="352" y="76" width="9" height="5"/><rect x="370" y="76" width="9" height="5"/></g>
+<ellipse cx="452" cy="95" rx="15" ry="6" fill="#DDE5EC"/><path d="M452 92 L488 84" stroke="#9FB0C1" stroke-width="3" stroke-linecap="round"/>
+<g class="heli"><ellipse cx="86" cy="96" rx="15" ry="6" fill="#6E8094"/><path d="M72 95 L50 88" stroke="#6E8094" stroke-width="3" stroke-linecap="round"/><path d="M68 86 L104 86" stroke="#E7EDF3" stroke-width="2.5" stroke-linecap="round"/><path d="M86 90 V86" stroke="#6E8094" stroke-width="2"/></g>
+</g></g></g>
+<g mask="url(#fadeL)"><path class="sea1" d="M-100 166 Q-60 157 -20 166 T60 166 T140 166 T220 166 T300 166 T380 166 T460 166 T540 166 T620 166 T700 166 L700 260 L-100 260 Z" fill="url(#sea)"/></g>
+<g class="foam"><path d="M440 168 Q500 170 560 140 Q552 172 506 180 Q468 182 440 174 Z" fill="#fff" opacity=".93"/><path d="M476 158 Q528 152 566 126" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/><circle cx="556" cy="124" r="3" fill="#fff" opacity=".85"/><circle cx="568" cy="114" r="2.2" fill="#fff" opacity=".75"/><circle cx="546" cy="116" r="2" fill="#fff" opacity=".75"/></g>
+<g fill="none" stroke="#fff" stroke-linecap="round" mask="url(#fadeL)"><path d="M70 170 Q30 178 -20 174" stroke-width="5" opacity=".75"/><path d="M110 176 Q60 188 0 186" stroke-width="3.5" opacity=".5"/><path d="M60 166 Q10 168 -40 164" stroke-width="2.5" opacity=".5"/></g>
+<g mask="url(#fadeL)"><g class="sea2" fill="none" stroke="#CFE6F5" stroke-width="2.5" stroke-linecap="round" opacity=".6"><path d="M-100 192 Q-80 184 -60 192 T-20 192 T20 192 T60 192 T100 192 T140 192 T180 192 T220 192 T260 192 T300 192 T340 192 T380 192 T420 192 T460 192 T500 192 T540 192 T580 192 T620 192 T660 192"/><path d="M-100 216 Q-80 208 -60 216 T-20 216 T20 216 T60 216 T100 216 T140 216 T180 216 T220 216 T260 216 T300 216 T340 216 T380 216 T420 216 T460 216 T500 216 T540 216 T580 216 T620 216 T660 216" opacity=".5"/></g></g>
+</svg><h1>Simulator What-If Milestone Perakitan Kapal</h1>
 <div class="sub">Dampak keterlambatan vendor terhadap milestone perakitan kapal · Latin Hypercube Sampling dan Quasi-Monte Carlo · data pengadaan PT PAL Indonesia (anonim)</div>
 <span class="chip">{metode}</span><span class="chip">N = {n:,}</span><span class="chip">Seed {int(seed)}</span>{_chip_val}{_chip_prof}</div>""".replace(",", "."), unsafe_allow_html=True)
 if NET is None:
@@ -270,7 +331,7 @@ def page_ringkasan():
     # ---- tabel risiko per milestone
     st.markdown("##### Risiko per milestone")
     rt = pd.DataFrame({"Milestone": NET.names, "Rencana (hari)": NET.plan, "P(terlambat) (%)": sm.p_terlambat * 100,
-                       "P50 (hari)": sm.p50, "P90 (hari)": sm.p90, "Tingkat": [I.level(x, amb) for x in sm.p_terlambat],
+                       "P50 (hari)": sm.p50, "P90 (hari)": sm.p90, "Tingkat": [{"Rendah": "🟢 Rendah", "Sedang": "🟠 Sedang", "Tinggi": "🔴 Tinggi"}[I.level(x, amb)] for x in sm.p_terlambat],
                        "Biaya terlambat diharapkan": I.biaya_telat(F0, NET.plan, ss.denda).biaya_rata.to_numpy()})
     st.dataframe(rt, hide_index=True, width="stretch", column_config={
         "P(terlambat) (%)": st.column_config.ProgressColumn("P(terlambat) (%)", min_value=0, max_value=100, format="%.1f"),
@@ -338,7 +399,7 @@ def page_ringkasan():
     insensitif = int((naik < 1).sum())
     insight_box([f"Tanpa penundaan, peluang {mlast} terlambat {fmt(base_p, 1)}%. Penundaan {pv.columns[-1]} hari pada **{naik.idxmax()}** menaikkannya hingga {fmt(pv.iloc[:, -1].max(), 0)}%.",
                  f"{insensitif} dari {len(pv)} vendor tidak menaikkan risiko lebih dari 1 poin meski tertunda {pv.columns[-1]} hari; mereka bukan prioritas pemantauan.",
-                 "Peta ini memakai jadwal asumsi pada laporan dan bersumber dari berkas hasil simulasi pada laporan."], "Membaca peta risiko")
+                 "Peta ini dibaca dari hasil simulasi pada laporan (jadwal asumsi, Sobol N = 4.096), sehingga tidak mengikuti pengaturan di sidebar."], "Membaca peta risiko")
     st.info("Gunakan **Simulator What-If** untuk skenario sendiri, **Rekomendasi & Alokasi** untuk mitigasi, dan **Panduan & Interpretasi** "
             "untuk cara membaca hasil dan batasannya.", icon=":material/info:")
 
@@ -762,3 +823,6 @@ def page_panduan():
 
 {"Ringkasan": page_ringkasan, "Simulator What-If": page_sim, "Rekomendasi & Alokasi": page_rek, "Perbandingan Metode": page_metode,
  "Sensitivitas": page_sens, "Kualitas Data & Model": page_data, "Panduan & Interpretasi": page_panduan}[page]()
+
+st.markdown('<div class="foot">Simulator What-If Milestone Perakitan Kapal · Nerissabila Uswatun Istiqomah · Sains Data, UPN Veteran Jawa Timur · Tugas DPPSD<br>'
+            'Dibuat dengan Streamlit. Nilai biaya, kapasitas, dan denda adalah dummy; jadwal adalah asumsi kalibrasi.</div>', unsafe_allow_html=True)

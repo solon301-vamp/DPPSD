@@ -6,3 +6,10 @@
 data_asli/
 *.xlsx
 assets/logo_pal*.png
+# Gambar, tangkapan layar, dan berkas hasil laporan tidak dimasukkan ke repo
+shots/
+*.png
+*.jpg
+*.jpeg
+*.docx
+*.pdf

@@ -3,7 +3,7 @@
 Jalankan:  streamlit run app.py
 Vendor memakai kode anonim (V###). Jadwal milestone dan pemetaan vendor adalah ASUMSI kalibrasi;
 biaya percepatan, kapasitas vendor, dan denda bawaan adalah data DUMMY. Semuanya belum divalidasi
-instansi (ganti pada halaman "Input Instansi").
+instansi.
 """
 import io
 import os
@@ -135,7 +135,7 @@ def banner():
         dummy = " Biaya, kapasitas, dan denda memakai data **DUMMY**." if ss.profil == PROFIL[0] else ""
         st.warning("Hasil memakai **asumsi** yang belum divalidasi instansi: " + ", ".join(belum) + "." + dummy +
                    " Baca peluang terlambat sebagai perbandingan antarskenario, bukan nilai mutlak. "
-                   "Perbarui di halaman **Input Instansi**.", icon="⚠️")
+                   "Validasi dengan instansi merupakan pekerjaan lanjutan.", icon="⚠️")
 
 
 def insight_box(lines, judul="Interpretasi"):
@@ -170,17 +170,17 @@ def tornado(ms_json, metode, n, seed, ti, hari):
 
 # ------------------------------------------------------------------ sidebar
 PAGES = ["Ringkasan", "Simulator What-If", "Rekomendasi & Alokasi", "Perbandingan Metode", "Sensitivitas",
-         "Kualitas Data & Model", "Input Instansi", "Panduan & Interpretasi"]
+         "Kualitas Data & Model", "Panduan & Interpretasi"]
 ICONS = {"Ringkasan": ":material/dashboard:", "Simulator What-If": ":material/tune:", "Rekomendasi & Alokasi": ":material/lightbulb:",
          "Perbandingan Metode": ":material/compare_arrows:", "Sensitivitas": ":material/query_stats:",
-         "Kualitas Data & Model": ":material/database:", "Input Instansi": ":material/fact_check:",
+         "Kualitas Data & Model": ":material/database:",
          "Panduan & Interpretasi": ":material/menu_book:"}
 LOGO = os.path.join(HERE, "assets", "logo_pal.png")
 with st.sidebar:
     if os.path.exists(LOGO):
         st.image(LOGO, width=150)
     st.markdown("### Simulator What-If")
-    st.caption("Keterlambatan vendor → milestone perakitan kapal")
+    st.caption("Keterlambatan vendor mempengaruhi milestone perakitan kapal")
     st.markdown('<div class="navgrp">JELAJAHI HASIL</div>', unsafe_allow_html=True)
     page = st.radio("Halaman", PAGES, label_visibility="collapsed", format_func=lambda p: f"{ICONS[p]} {p}")
     st.divider()
@@ -205,9 +205,8 @@ st.markdown(f"""<div class="hero"><h1>Simulator What-If Milestone Perakitan Kapa
 <div class="sub">Dampak keterlambatan vendor terhadap milestone perakitan kapal · Latin Hypercube Sampling dan Quasi-Monte Carlo · data pengadaan PT PAL Indonesia (anonim)</div>
 <span class="chip">{metode}</span><span class="chip">N = {n:,}</span><span class="chip">Seed {int(seed)}</span>{_chip_val}{_chip_prof}</div>""".replace(",", "."), unsafe_allow_html=True)
 if NET is None:
-    st.error(f"Jadwal milestone tidak valid: {ERR}. Perbaiki di halaman **Input Instansi**.")
-    if page != "Input Instansi":
-        st.stop()
+    st.error(f"Jadwal milestone tidak valid: {ERR}. Hubungi pengelola dashboard.")
+    st.stop()
 else:
     banner()
 
@@ -339,9 +338,9 @@ def page_ringkasan():
     insensitif = int((naik < 1).sum())
     insight_box([f"Tanpa penundaan, peluang {mlast} terlambat {fmt(base_p, 1)}%. Penundaan {pv.columns[-1]} hari pada **{naik.idxmax()}** menaikkannya hingga {fmt(pv.iloc[:, -1].max(), 0)}%.",
                  f"{insensitif} dari {len(pv)} vendor tidak menaikkan risiko lebih dari 1 poin meski tertunda {pv.columns[-1]} hari; mereka bukan prioritas pemantauan.",
-                 "Peta ini memakai jadwal asumsi pada laporan dan tidak berubah saat jadwal di halaman Input Instansi diedit."], "Membaca peta risiko")
-    st.info("Gunakan **Simulator What-If** untuk skenario sendiri, **Rekomendasi & Alokasi** untuk mitigasi, dan **Input Instansi** "
-            "untuk mengganti asumsi dengan data yang sudah divalidasi.", icon=":material/info:")
+                 "Peta ini memakai jadwal asumsi pada laporan dan bersumber dari berkas hasil simulasi pada laporan."], "Membaca peta risiko")
+    st.info("Gunakan **Simulator What-If** untuk skenario sendiri, **Rekomendasi & Alokasi** untuk mitigasi, dan **Panduan & Interpretasi** "
+            "untuk cara membaca hasil dan batasannya.", icon=":material/info:")
 
 
 # ------------------------------------------------------------------ halaman 1
@@ -478,7 +477,7 @@ def page_rek():
     tipe = {"P90": "p90", "P(terlambat)": "p", "Rata-rata keterlambatan": "tard"}[tipe_lbl]
     step = c[3].selectbox("Langkah (hari)", [5, 10, 15], index=1)
     go_btn = c[4].button("Jalankan optimasi", type="primary")
-    st.caption("Biaya per hari dan kapasitas per vendor mengikuti profil di halaman *Input Instansi*. "
+    st.caption("Biaya per hari dan kapasitas per vendor mengikuti data dummy bawaan (lihat label DUMMY). "
                "Optimasi memakai sampel sesuai pengaturan samping; hasilnya diuji pada sampel validasi terpisah (Sobol, N = 32.768).")
     okey = (ss.ms.to_json(), metode, n, int(seed), by, budget, tipe, step, ti, ss.profil, ss.vc.to_json())
     if go_btn or "opt_res" in ss and ss.get("opt_key") == okey:
@@ -680,7 +679,21 @@ def page_data():
     insight_box([f"Hanya {fmt(pn.iloc[-1].jumlah_baris / tot, 1, True)} baris log yang dapat dimodelkan; sisanya dikeluarkan karena lead time kosong, nol, atau negatif (tiap baris diberi penanda).",
                  f"Kelengkapan lead time berkisar {fmt(yr.persen_terisi.min(), 0)}–{fmt(yr.persen_terisi.max(), 0)}% antartahun PO; bila pola kosong tidak acak, estimasi bisa bias (uji pola kosong ada di notebook)."], "Membaca kualitas data")
     st.markdown("**Kinerja model lead time pada uji waktu (563 PO terbaru)**")
-    st.dataframe(ev.round(3), hide_index=True, width="stretch")
+    g = ev[ev.model.str.startswith("GBM")].iloc[0]
+    kk = st.columns(3)
+    kk[0].metric("RMSE log (GBM)", fmt(g.rmse_log, 3), f"global {fmt(ev.iloc[0].rmse_log, 3)}", delta_color="off", help="Galat kuadrat rata-rata pada skala log hari; makin kecil makin baik.")
+    kk[1].metric("MAE (hari)", fmt(g.mae_hari, 1), f"global {fmt(ev.iloc[0].mae_hari, 1)}", delta_color="off", help="Rata-rata selisih mutlak prediksi dan lead time sebenarnya, dalam hari.")
+    kk[2].metric("Cakupan interval 80%", fmt(g.cakupan_interval80, 1, True), "target 80%", delta_color="off", help="Proporsi PO uji yang jatuh dalam interval prediksi 80%.")
+    tb = ev.rename(columns={"model": "Model", "mae_hari": "MAE (hari)", "rmse_log": "RMSE log", "r2_log": "R² log",
+                            "cakupan_interval80": "Cakupan interval 80%", "lebar_interval_log": "Lebar interval (log)"}).round(3)
+    st.dataframe(tb, hide_index=True, width="stretch")
+    fig = go.Figure(go.Bar(x=ev.model, y=ev.rmse_log, marker_color=[GREY, TEAL, ORANGE][:len(ev)], text=[fmt(v, 3) for v in ev.rmse_log], textposition="outside"))
+    fig.update_layout(**PLOT, height=300, title="RMSE log pada data uji menurut model (makin kecil makin baik)", yaxis_title="RMSE log", yaxis_range=[0, ev.rmse_log.max() * 1.25])
+    st.plotly_chart(fig, width="stretch")
+    turun = (1 - g.rmse_log / ev.iloc[0].rmse_log) * 100
+    insight_box([f"GBM menurunkan RMSE log {fmt(turun, 1)}% dibanding model global (dari {fmt(ev.iloc[0].rmse_log, 3)} menjadi {fmt(g.rmse_log, 3)}) dan MAE menjadi {fmt(g.mae_hari, 1)} hari; perbaikannya ada tetapi kecil.",
+                 f"Cakupan interval 80% sebesar {fmt(g.cakupan_interval80, 1, True)} mendekati targetnya, sehingga lebar ketidakpastian yang dipakai simulator cukup terkalibrasi.",
+                 "RMSE dihitung pada skala log, jadi 0,78 berarti galat prediksi sekitar faktor e^0,78 ≈ 2,2 kali lipat dari lead time sebenarnya (satu simpangan baku)."], "Membaca galat model")
     insight_box([f"R² log model GBM hanya {fmt(r2, 3)}: fitur yang tersedia hampir tidak memprediksi lead time per PO.",
                  "Karena itu simulator memperlakukan lead time sebagai sebaran acak per vendor (rata-rata dan simpangan per vendor), bukan prediksi per PO. "
                  "Ini batasan yang jujur dan perlu disebut pada laporan."], "Membaca kinerja model")
@@ -704,82 +717,6 @@ def page_data():
     st.dataframe(tc[["kode", "kelompok", "skenario", "kriteria", "hasil", "keterangan"]], hide_index=True, width="stretch")
 
 
-# ------------------------------------------------------------------ halaman 6
-def page_input():
-    st.subheader("Input instansi: jadwal, biaya percepatan, dan kapasitas vendor")
-    st.markdown("Ketiganya belum tersedia dari instansi. Jadwal dan pemetaan adalah **asumsi kalibrasi**, sedangkan biaya, kapasitas, dan denda bawaan adalah **dummy**. "
-                "Ganti dengan data yang divalidasi; seluruh halaman akan memakai nilai baru. Vendor harus memakai kode anonim yang ada pada model.")
-    st.markdown("##### 1. Jadwal dan struktur milestone")
-    up = st.file_uploader("Unggah jadwal (CSV: milestone, pendahulu, durasi, vendor, rencana_selesai)", type="csv", key="up_ms")
-    if up is not None and ss.get("up_ms_name") != up.name:
-        try:
-            df = pd.read_csv(up)[MS_COLS]
-            E.build_net(df, MODEL.par)
-            ss.ms, ss.up_ms_name, ss.scen = df, up.name, None
-            st.success("Jadwal dimuat.")
-        except Exception as ex:
-            st.error(f"Berkas ditolak: {ex}")
-    ms_ed = st.data_editor(ss.ms, num_rows="dynamic", width="stretch", key="ms_editor", hide_index=True)
-    if not ms_ed.equals(ss.ms):
-        try:
-            E.build_net(ms_ed, MODEL.par)
-            ss.ms = ms_ed.copy(); ss.scen = None
-            st.rerun()
-        except Exception as ex:
-            st.error(f"Perubahan belum diterapkan: {ex}")
-    st.caption("Pendahulu dan vendor dipisah koma. Contoh vendor: V020,V009.")
-    st.markdown("##### 2. Biaya percepatan, kapasitas vendor, dan denda")
-    sel = st.radio("Profil biaya dan kapasitas", PROFIL, index=PROFIL.index(ss.profil), horizontal=True,
-                   help="Dummy: nilai acak bervariasi (seed tetap) untuk demonstrasi. Seragam: 1 satuan/hari dan 30 hari untuk semua vendor (sama dengan laporan). "
-                        "Data instansi: isi atau unggah sendiri.")
-    if sel != ss.profil:
-        ss.profil = sel
-        ss.pop("opt_res", None)
-        st.rerun()
-    if NET is not None:
-        cost, cap = vendor_cost_cap(NET)
-        eff = pd.DataFrame({"vendor": NET.vendors, "biaya_per_hari": [cost[v] for v in NET.vendors], "kapasitas_hari": [cap[v] for v in NET.vendors]})
-        if ss.profil == PROFIL[2]:
-            up2 = st.file_uploader("Unggah biaya dan kapasitas (CSV: vendor, biaya_per_hari, kapasitas_hari)", type="csv", key="up_vc")
-            if up2 is not None and ss.get("up_vc_name") != up2.name:
-                try:
-                    ss.vc = pd.read_csv(up2)[["vendor", "biaya_per_hari", "kapasitas_hari"]]
-                    ss.up_vc_name = up2.name
-                    st.rerun()
-                except Exception as ex:
-                    st.error(f"Berkas ditolak: {ex}")
-            vc_ed = st.data_editor(eff, disabled=["vendor"], hide_index=True, width="stretch", key="vc_editor",
-                                   column_config={"biaya_per_hari": st.column_config.NumberColumn("Biaya per hari percepatan (satuan)", min_value=0.0),
-                                                  "kapasitas_hari": st.column_config.NumberColumn("Kapasitas percepatan maks. (hari)", min_value=0)})
-            ss.vc = vc_ed
-        else:
-            st.dataframe(eff.assign(status="DUMMY" if ss.profil == PROFIL[0] else "asumsi seragam"), hide_index=True, width="stretch")
-            st.caption("Tabel ini hanya tampilan. Pilih profil *Data instansi* untuk mengedit atau mengunggah.")
-    ss.denda = st.number_input("Denda keterlambatan per hari (satuan yang sama dengan biaya; bawaan 2,0 = DUMMY; 0 = tidak dipakai)", 0.0, 1e6, float(ss.denda), 1.0)
-    st.markdown("##### 3. Status validasi dengan instansi")
-    c = st.columns(3)
-    ss.valid["jadwal"] = c[0].checkbox("Jadwal milestone dan pemetaan vendor tervalidasi", ss.valid["jadwal"])
-    ss.valid["biaya"] = c[1].checkbox("Biaya percepatan tervalidasi", ss.valid["biaya"])
-    ss.valid["kapasitas"] = c[2].checkbox("Kapasitas vendor tervalidasi", ss.valid["kapasitas"])
-    ss.valid_oleh = st.text_input("Divalidasi oleh (nama/unit) dan tanggal", ss.valid_oleh)
-    st.markdown("##### Templat dan status komponen")
-    t1, t2, t3 = st.columns(3)
-    t1.download_button("Templat jadwal (CSV)", read("milestone_asumsi.csv")[MS_COLS].to_csv(index=False).encode(), "templat_jadwal.csv", "text/csv")
-    t2.download_button("Templat biaya & kapasitas (CSV)", pd.DataFrame({"vendor": MODEL.par.sort_values("n_po", ascending=False).index[:10], "biaya_per_hari": 1.0, "kapasitas_hari": 30}).to_csv(index=False).encode(), "templat_biaya_kapasitas.csv", "text/csv")
-    if t3.button("Kembalikan ke asumsi bawaan"):
-        for k in ("ms", "vc", "denda", "valid", "valid_oleh", "scen", "up_ms_name", "up_vc_name", "opt_res", "profil"):
-            ss.pop(k, None)
-        st.rerun()
-    st.dataframe(pd.DataFrame([
-        ["Jadwal rencana milestone M1–M5", "Dikalibrasi dari simulasi dasar (kuantil 60%)", "Asumsi kalibrasi", "Jadwal perakitan resmi", "Perencana produksi / mentor"],
-        ["Pemetaan material kritis ke milestone", "Dua vendor PO terbanyak per milestone", "Asumsi", "Daftar material kritis per milestone", "SCM / perencana produksi"],
-        ["Biaya percepatan per vendor", profil_label(), "DUMMY" if ss.profil == PROFIL[0] else "Asumsi", "Kontrak, premi ekspedisi, biaya lembur", "SCM / keuangan"],
-        ["Kapasitas percepatan vendor", profil_label(), "DUMMY" if ss.profil == PROFIL[0] else "Asumsi", "Kapasitas dan komitmen vendor", "SCM / vendor"],
-        ["Denda keterlambatan per hari", f"{fmt(ss.denda, 1)} satuan/hari", "DUMMY", "Klausul kontrak", "Keuangan / kontrak"],
-        ["Kesetaraan lead time PO done dan purchase", "Diasumsikan sama (tidak teruji)", "Asumsi", "Tanggal konfirmasi PO pada PO done", "Tim PMT Manajemen Data"],
-    ], columns=["Komponen", "Nilai saat ini", "Status", "Data yang dibutuhkan", "Penanggung jawab validasi"]), hide_index=True, width="stretch")
-
-
 # ------------------------------------------------------------------ halaman 7
 def page_panduan():
     st.subheader("Panduan membaca dashboard dan batasan hasil")
@@ -791,7 +728,7 @@ def page_panduan():
                 "2. **Simulator What-If**: uji skenario sendiri (vendor tertunda atau dipercepat) dan baca interpretasinya.  \n"
                 "3. **Rekomendasi & Alokasi**: lihat vendor yang paling efektif dan paling efisien biaya, lalu alokasi anggaran percepatan.  \n"
                 "4. **Perbandingan Metode** dan **Sensitivitas**: bukti bahwa LHS dan QMC lebih stabil dan bahwa model hampir aditif.  \n"
-                "5. **Kualitas Data & Model** dan **Input Instansi**: batasan data dan cara mengganti asumsi dengan data tervalidasi.")
+                "5. **Kualitas Data & Model**: batasan data dan kinerja model lead time.")
     st.markdown("##### Istilah")
     st.dataframe(pd.DataFrame([
         ["P(terlambat)", "Proporsi simulasi saat milestone selesai setelah rencana.", "Makin tinggi makin berisiko."],
@@ -820,8 +757,8 @@ def page_panduan():
                 "- Hanya PO berstatus *purchase* yang memiliki lead time; kesetaraan dengan PO *done* belum teruji.  \n"
                 "- Jaringan milestone hanya lima milestone dan sepuluh vendor teratas; vendor lain tidak masuk simulasi.  \n"
                 "- Optimasi greedy tidak dijamin optimal global dan hasilnya bergantung pada biaya serta kapasitas (kini dummy).  \n"
-                "- Validasi dengan instansi belum dilakukan; status ini tertera pada halaman Input Instansi.")
+                "- Validasi dengan instansi belum dilakukan; status ini tertera pada banner dan halaman Panduan.")
 
 
 {"Ringkasan": page_ringkasan, "Simulator What-If": page_sim, "Rekomendasi & Alokasi": page_rek, "Perbandingan Metode": page_metode,
- "Sensitivitas": page_sens, "Kualitas Data & Model": page_data, "Input Instansi": page_input, "Panduan & Interpretasi": page_panduan}[page]()
+ "Sensitivitas": page_sens, "Kualitas Data & Model": page_data, "Panduan & Interpretasi": page_panduan}[page]()

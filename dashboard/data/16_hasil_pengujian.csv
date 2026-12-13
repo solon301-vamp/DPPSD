@@ -1,0 +1,21 @@
+kode,kelompok,skenario,kriteria,hasil,keterangan
+TC-01,Data,Kolom wajib terbaca,10 kolom wajib ada,Lulus,10 dari 10 kolom ditemukan
+TC-02,Data,Anonimisasi vendor dan kategori,Semua kode berformat V### dan K###,Lulus,"339 vendor, 214 kategori"
+TC-03,Data,Penanda baris,Setiap baris memiliki penanda,Lulus,84244 dari 84244 baris bertanda
+TC-04,Data,Agregasi ke tingkat PO,Satu observasi per PO,Lulus,2812 PO unik
+TC-05,Data,Pembatasan populasi,Hanya PO purchase dengan lead time > 0,Lulus,20455 baris dimodelkan
+TC-06,Simulator,Reproduksibilitas,Seed sama menghasilkan hasil identik,Lulus,hasil identik pada seed sama
+TC-07,Simulator,Kasus analitik P(max <= t) = hasil kali CDF,"Selisih < 0,001",Lulus,selisih 0.00003
+TC-08,Simulator,Sifat LHS,Tepat satu titik pada tiap strata,Lulus,1 titik per strata pada 10 dimensi
+TC-09,Simulator,Sifat Sobol terandomisasi,"Titik di (0,1) dan seimbang pada N pangkat dua",Lulus,"seluruh titik di (0,1); keseimbangan terjaga pada N = 2^10"
+TC-10,Simulator,Transformasi kuantil,Monoton dan lead time positif,Lulus,fungsi kuantil monoton; lead time > 0
+TC-11,Simulator,Urutan pendahulu milestone,Waktu selesai >= pendahulu + durasi,Lulus,0 pelanggaran urutan pada 2.048 simulasi x 5 milestone
+TC-12,Skenario,Penundaan lebih besar,P90 dan P(terlambat) tidak turun,Lulus,30 kombinasi metode-vendor tidak turun
+TC-13,Skenario,Kondisi dasar,Penundaan 0 hari sama dengan kondisi dasar,Lulus,3 baris kondisi dasar (satu per metode)
+TC-14,Skenario,Sebaran penyelesaian,Persentase tiap skenario berjumlah 100%,Lulus,selisih maks. 0.0e+00
+TC-15,Skenario,Percepatan vendor,Penurunan P90 tidak negatif (bilangan acak bersama),Lulus,minimum 0.000 hari
+TC-16,Skenario,Batas anggaran alokasi,Jumlah hari alokasi <= anggaran,Lulus,alokasi tidak melebihi anggaran pada 24 baris
+TC-17,Keluaran,Kelengkapan berkas hasil,Seluruh berkas tabel hasil tersedia,Lulus,18 dari 18 berkas ditemukan
+TC-18,Keluaran,Nilai kosong pada kolom utama,Tidak ada nilai kosong,Lulus,4 berkas diperiksa
+TC-19,Keluaran,Kebocoran nama vendor,Tidak ada nama vendor asli pada keluaran,Lulus,338 nama vendor asli diperiksa pada seluruh CSV; ditemukan 0
+TC-20,Keluaran,Waktu hitung satu skenario,<= 10 detik,Lulus,"rata-rata 0.014 detik, maksimum 0.019 detik (N = 4.096)"

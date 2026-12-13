@@ -1,0 +1,5 @@
+skenario_model,p_terlambat,p50,p90
+A. model terpilih,0.396484375,170.0,263.2661164982313
+B. model mean alternatif (shrink),0.376953125,170.0,259.99142204238194
+C. residual normal (log-normal murni),0.465087890625,170.0,276.9522916026971
+D. PO dengan lead time > 365 hari dibuang,0.401123046875,170.0,265.44390314965733

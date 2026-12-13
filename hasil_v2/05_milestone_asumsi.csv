@@ -1,0 +1,6 @@
+milestone,pendahulu,durasi,vendor,rencana_hari,rencana_selesai
+M1 Pelat,,30,"V020,V009",45,75
+M2 Mesin,,30,"V015,V012",46,76
+M3 Perpipaan,M1 Pelat,30,"V061,V018",76,106
+M4 Kelistrikan,M2 Mesin,30,"V025,V058",95,125
+M5 Peluncuran,"M3 Perpipaan,M4 Kelistrikan",20,"V032,V042",150,170

@@ -1,0 +1,5 @@
+penanda,jumlah_baris
+Dikeluarkan: lead time nol atau negatif,154
+Dikeluarkan: purchase tanpa lead time (tanggal konfirmasi kosong),8375
+Dikeluarkan: status done (lead time kosong),55260
+"Dimodelkan (PO purchase, lead time > 0)",20455

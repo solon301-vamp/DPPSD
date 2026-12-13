@@ -18,7 +18,8 @@ import engine as E
 import insight as I
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-st.set_page_config(page_title="Simulator What-If Milestone Kapal", page_icon=os.path.join(HERE, "assets", "logo_pal.png"), layout="wide")
+IKON = os.path.join(HERE, "assets", "logo_pal_ikon.png")
+st.set_page_config(page_title="What-If Simulator Shipyard", page_icon=(IKON if os.path.exists(IKON) else ":material/directions_boat:"), layout="wide")
 
 NAVY, TEAL, ORANGE, RED, GREY, LIGHT = "#1F3A5F", "#1B998B", "#E07A1F", "#C8553D", "#8A94A6", "#DDE3EC"
 CSS = """

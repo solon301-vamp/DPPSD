@@ -1,2 +1,8 @@
-﻿dbraw_scm.xlsx
-.ipynb_checkpoints/
+﻿__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+# Data asli perusahaan TIDAK boleh masuk repositori
+data_asli/
+*.xlsx
+assets/logo_pal*.png
